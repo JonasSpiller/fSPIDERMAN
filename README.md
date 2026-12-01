@@ -8,10 +8,11 @@ If you use it, cite the SPIDERMAN paper; the original documentation is at
 [spiderman.readthedocs.io](http://spiderman.readthedocs.io).
 
 This fork is maintained for **HyperPhase**
-([github.com/JonasSpiller/ExoPhase](https://github.com/JonasSpiller/ExoPhase)), an MSc thesis
-project (ETH Zürich / Harvard) on the nightside temperatures of tidally locked rocky exoplanets,
-whose thermal forward model drives SPIDERMAN's `direct_T` brightness model with custom
-(hyper-illumination) temperature maps inside fitting and MCMC loops. Upstream SPIDERMAN
+([github.com/JonasSpiller/HyperPhase](https://github.com/JonasSpiller/HyperPhase)), the code of
+Spiller, Zieba & Wordsworth (in prep.) on hyper-illumination in JWST phase curves of
+ultra-short-period rocky planets, an MSc thesis project at ETH Zürich and Harvard. Its thermal
+forward model drives SPIDERMAN's `direct_T` brightness model with custom temperature maps inside
+least-squares fits and nested-sampling retrievals. Upstream SPIDERMAN
 (last commit Aug 2020) does not build or run on a modern scientific-Python stack, and its
 `lightcurve()` routine is the runtime bottleneck of that work. The fork therefore carries
 
@@ -116,8 +117,8 @@ The `direct_T` model evaluates the temperature map with a bicubic interpolant (`
 monotone: at a sharp step in the map it overshoots on both sides. For a map with a 0 K nightside
 next to a ~1000–3000 K terminator the undershoot reaches tens of kelvin below the nightside value
 (46 K for a TOI-2431 b naive-insolation map, 103 K at a/R★ = 1.5, T★ = 6000 K, A_B = 0), and
-`bb_interp()` in `c_src/blackbody.c` then hits `if (tval < 0) exit(0)` — the infamous
-"CANNOT DO NEGATIVE TEMPERATURES!", a hard process kill rather than a Python exception (a `ValueError` since
+`bb_interp()` in `c_src/blackbody.c` then hits `if (tval < 0) exit(0)` — the
+"CANNOT DO NEGATIVE TEMPERATURES!" message, a hard process kill rather than a Python exception (a `ValueError` since
 patch 7). The usual
 workaround, flooring the map at 100–200 K, is not free at long wavelengths: a 200 K floor adds
 ~1.8 ppm of spurious nightside flux at 18 µm for a TOI-2431 b-like planet.
@@ -132,8 +133,8 @@ model are bit-identical; smooth hyper-illumination curves change by ≤ 0.001 pp
 at the same floor by ≤ 0.013 ppm; a step-map test whose exact answer is known (half the disc at
 quadrature) becomes 2–15× **more** accurate; maps with a 0 K nightside now run and give exactly
 zero nightside flux edge-on; a representative albedo fit shifts by 5 × 10⁻⁵; no measurable
-slowdown. **This is the one patch that deliberately changes results** (removing an interpolation
-artefact), so curves from a clamped build are not bit-identical to upstream at sharp terminators.
+slowdown. **This patch deliberately changes results** (removing an interpolation
+artefact), as patches 5 and 6 do, so curves from a clamped build are not bit-identical to upstream at sharp terminators.
 
 ### 5. Stellar band-flux fix (`fix stellar band flux`)
 
