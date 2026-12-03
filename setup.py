@@ -5,7 +5,7 @@ _web = Extension("fspiderman._web",["c_src/_web.c","c_src/heron.c","c_src/segmen
 ], extra_compile_args = ["-std=c99"])
 
 setup(	name='fspiderman-package', 
-	version="1.0.3",
+	version="1.1.0",
 	author='Tom Louden',
 	author_email = 't.louden@warwick.ac.uk',
 	url = 'https://github.com/JonasSpiller/fSPIDERMAN',
