@@ -11,7 +11,7 @@ setup(	name='fspiderman-package',
 	url = 'https://github.com/JonasSpiller/fSPIDERMAN',
 	download_url = 'https://github.com/JonasSpiller/fSPIDERMAN/tarball/master',
 	packages =['fspiderman'],
-	license = 'GNU GPLv3',
+	license = 'MIT',
 	description ='Fast secondary eclipse and phase curve modeling',
 	classifiers = [
 		'Development Status :: 4 - Beta',
