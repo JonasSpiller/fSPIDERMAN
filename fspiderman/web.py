@@ -15,11 +15,12 @@ def get_filter(response):
 	filter_wvls = []
 	filter_responses = []
 	hc = 1.98644582e-25
-	for line in open(response,'r'):
-		l = line.strip('\n').split(' ')
-		wvl = float(l[0])
-		filter_wvls += [wvl]
-		filter_responses += [float(l[1]) * wvl / hc]
+	with open(response,'r') as f:
+		for line in f:
+			l = line.strip('\n').split(' ')
+			wvl = float(l[0])
+			filter_wvls += [wvl]
+			filter_responses += [float(l[1]) * wvl / hc]
 	filter_wvls = np.array(filter_wvls)
 	filter_responses = np.array(filter_responses)
 	filter = [filter_wvls,filter_responses]
