@@ -188,6 +188,18 @@ that were not throughputs. With the fix the files are plain throughputs again an
 are unchanged (verified to rounding level). `filter = False` (top-hat) is untouched and still integrates
 energy, as documented upstream.
 
+**Affected versions.** The division by $\lambda$ entered upstream on 2017-10-23 (commits `8ec26bf`–`795b078`), the
+same day the documentation began to require a response file in counts per photon (`032af91`). It is in every version
+since: 0.9.3 (repository only, never on PyPI), 1.0.0 and 1.0.3 on PyPI, and the last upstream commit `379a5b6`
+(Aug 2020). Versions 0.9.0–0.9.2 (Aug 2017) apply the response without any wavelength factor, a tilt of $\lambda$
+instead of $\lambda^2$; earlier releases have no response option.
+
+**Affected models.** All models defined by temperature, when `filter` is set: `uniform temperature`,
+`two temperature`, `zhang`, `Louden`, `hotspot_t`, `combine`, `clouds`, `direct_T`, and `spherical` with
+`thermal=True`. Models defined by relative brightness (`uniform brightness`, `two brightness`, `spherical` by default,
+`hotspot_b`, `lambertian`, `direct_b`) never read the response. The tilt is largest in optical bands: +21 % in TESS for
+a 2245 K planet around a 5568 K star, against +0.7 % in Spitzer/IRAC2 for a 1500 K planet around a 4100 K star.
+
 ### 7. Errors raise exceptions (`raise exceptions instead of exiting`)
 
 Upstream ends the whole Python process on two invalid inputs: a planet that overlaps its star (`lightcurve()`
@@ -229,6 +241,15 @@ the allocation helpers of `c_src/nrutil.c` still `exit(1)` when memory runs out,
 - **`direct_T` grid orientation.** Build the map with `format_grid(LO, LA, T.T)` from `indexing='ij'`
   meshgrids in degrees and the temperature array transposed to longitude-first. A wrong orientation does
   not raise, it silently produces a rotated planet.
+- **Response files are plain throughputs** in electrons per incident photon (SVO / Pandeia convention). Remove any
+  $\lambda^2$ rescaling made to compensate for upstream's weighting (see patch 6). A top-hat (`filter = False`)
+  weights energy, not photons.
+- **`Louden` needs `p.thermal = True`**, set by hand after creating the parameter object. Upstream never sets it for
+  this model, so `lightcurve()` raises an `AttributeError`.
+- **Pass every map through `format_grid`.** The bicubic derivatives at the outermost grid nodes are never set (`bcugrid`
+  in `c_src/bicubic.c`, as upstream), and `format_grid` pads the map to keep them out of reach. With a hand-built
+  `grid`, or a `format_grid` map of at most 100 latitudes that leaves out the poles (±90°), identical calls can
+  differ slightly or return NaN. `nearest = True` is not affected.
 - **Sorted grids.** The longitude/latitude vectors must be ascending (see patch 2).
 - **A planet inside its star raises `ValueError`** (a/R★ < 1 + R_p/R★; upstream ends the process, see
   patch 7). A fit or sampler can catch it and reject the proposal; bounding a/R★ in the prior avoids the
