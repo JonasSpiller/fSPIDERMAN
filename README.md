@@ -10,8 +10,7 @@ If you use it, cite the SPIDERMAN paper; the original documentation is at
 This fork is maintained for **HyperPhase**
 ([github.com/JonasSpiller/HyperPhase](https://github.com/JonasSpiller/HyperPhase)), the code of
 Spiller, Zieba & Wordsworth (in prep.) on hyper-illumination in JWST phase curves of
-ultra-short-period rocky planets, an MSc thesis project at ETH Zürich and Harvard. Its thermal
-forward model drives SPIDERMAN's `direct_T` brightness model with custom temperature maps inside
+ultra-short-period rocky planets. Its thermal forward model drives SPIDERMAN's `direct_T` brightness model with custom temperature maps inside
 least-squares fits and nested-sampling retrievals. Upstream SPIDERMAN
 (last commit Aug 2020) does not build or run on a modern scientific-Python stack, and its
 `lightcurve()` routine is the runtime bottleneck of that work. The fork therefore carries
